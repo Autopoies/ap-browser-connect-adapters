@@ -1,0 +1,43 @@
+site: google-slides
+name: sync
+description: Compare the open tab against the latest server-rendered presentation (stale-view/drift check), report save state, and optionally reload only when edits are saved
+
+args:
+  reload:
+    type: bool
+    default: false
+    desc: Reload the tab to refresh a stale view, but only when save_state is saved (refuses with UNSAVED_EDITS otherwise)
+  all:
+    type: bool
+    default: false
+    desc: Compare every slide against the live editor (slower); default checks the slide list and the current slide
+  slide:
+    type: string
+    default: ''
+    desc: Slide to compare (1-based, "last", or slide_id); defaults to the current slide
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, saved, save_state, current_slide_index, current_slide_id, server_slide_count, tab_slide_count, max_rev, slide_list_match, stale, stale_slides, checked_slides, recommended_action, reloaded, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: sync.js

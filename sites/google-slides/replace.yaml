@@ -1,0 +1,72 @@
+site: google-slides
+name: replace
+description: Replace exact text across a Google Slides presentation; refuses ambiguous matches unless --all true
+
+args:
+  find:
+    type: string
+    required: true
+    desc: Exact text to replace (case-sensitive; allows regex patterns and \n escapes with --regex true)
+  with:
+    type: string
+    default: ''
+    desc: Replacement text (required unless --delete true; supports \n escape when --regex true)
+  regex:
+    type: bool
+    default: false
+    desc: Enable Google Slides "Use regular expressions" (supports \n, \t, \s+, and whitespace-only patterns)
+  delete:
+    type: bool
+    default: false
+    desc: Delete the match instead of replacing it (--with must then be omitted)
+  all:
+    type: bool
+    default: false
+    desc: Replace every match across all slides instead of requiring a unique match
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, find, with, matches_before, matches_after, replaced, slide_id, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: replace-init.js
+  - eval: find-dialog-focus.js
+  - press: Escape
+  - eval: begin.js
+  - click: '#docs-edit-menu'
+  - eval: find-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: find-prepare.js
+  - fill:
+      selector: '[data-apb-gslides-find]'
+      value: '{{args.find}}'
+  - eval: find-count.js
+  - click: '[data-apb-gslides-click]'
+  - eval: find-next-wait.js
+  - fill:
+      selector: '[data-apb-gslides-replace]'
+      value: '{{args.with}}'
+  - eval: replace-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: replace-verify.js
+  - press: Escape
+  - eval: result.js

@@ -1,0 +1,41 @@
+site: google-slides
+name: title
+description: Rename a Google Slides presentation
+
+args:
+  text:
+    type: string
+    required: true
+    desc: New presentation title (single line)
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 60
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, previous_title, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: title-init.js
+  - eval: begin.js
+  - fill:
+      selector: '[data-apb-gslides-title]'
+      value: '{{args.text}}'
+  - press: Enter
+  - eval: title-verify.js

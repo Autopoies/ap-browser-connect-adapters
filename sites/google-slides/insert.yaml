@@ -1,0 +1,61 @@
+site: google-slides
+name: insert
+description: Insert text right after a unique anchor text anywhere in a Google Slides presentation (preserves surrounding text in the shape)
+
+args:
+  after:
+    type: string
+    default: ''
+    desc: Required. Exact anchor text (case-sensitive, single line, must match exactly once across the presentation)
+  text:
+    type: string
+    required: true
+    desc: Text to insert right after --after; newlines become paragraph breaks
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, verified_by, after, slide_id, chars, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: insert-init.js
+  - eval: find-dialog-focus.js
+  - press: Escape
+  - eval: begin.js
+  - click: '#docs-edit-menu'
+  - eval: find-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: find-prepare.js
+  - fill:
+      selector: '[data-apb-gslides-find]'
+      value: '{{args.after}}'
+  - eval: insert-count.js
+  - click: '[data-apb-gslides-click]'
+  - eval: find-next-wait.js
+  - eval: insert-fill-replace.js
+  - fill:
+      selector: '[data-apb-gslides-replace]'
+      value: '{{args.after}}{{args.text}}'
+  - eval: insert-replace-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: insert-verify.js
+  - press: Escape
+  - eval: result.js

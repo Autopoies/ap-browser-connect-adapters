@@ -1,0 +1,34 @@
+site: google-slides
+name: goto
+description: Navigate the live Google Slides editor to a specific slide by 1-based index, "last", or slide_id
+
+args:
+  slide:
+    type: string
+    required: true
+    desc: Target slide — 1-based index (e.g. 1, 3), "last", or slide_id (e.g. p)
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, slide_index, slide_id, slide_count, slide_url]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: goto.js

@@ -1,0 +1,38 @@
+site: google-slides
+name: read
+description: Read a Google Slides presentation as Markdown, plain text, or structured JSON blocks (whole deck, one slide, or a range)
+
+args:
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to read the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+  slide:
+    type: string
+    default: ''
+    desc: Slide filter — 1-based index (e.g. 2), range (e.g. 1-5), "last", or slide_id; omit for all slides
+  # Not named `format`: the CLI consumes --format as its own output-format flag.
+  as:
+    type: string
+    default: markdown
+    desc: markdown (default), text, or blocks (JSON array of slides with element geometry and speaker notes)
+  include_notes:
+    type: bool
+    default: true
+    desc: Include speaker notes in markdown/text output (default true)
+  max_chars:
+    type: int
+    default: 100000
+    desc: Maximum content characters to return (up to 500000)
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, format, slide_count, slides_returned, chars, truncated, content]
+
+steps:
+  - eval: lib.js
+  - eval: read.js

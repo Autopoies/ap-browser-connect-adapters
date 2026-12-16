@@ -1,0 +1,72 @@
+site: google-slides
+name: set-cell
+description: Set the text of one Google Slides table cell by table id and 1-based row/col (or A1 cell), preserving cell styling
+
+args:
+  table:
+    type: string
+    required: true
+    desc: Table to edit — element_id (from `elements`), "table" (last table on the slide), or 0-based element index
+  text:
+    type: string
+    required: true
+    desc: New cell text; newlines become separate paragraphs inside the cell
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  row:
+    type: string
+    default: ''
+    desc: 1-based row number (required unless --cell is used)
+  col:
+    type: string
+    default: ''
+    desc: 1-based column number (required unless --cell is used)
+  cell:
+    type: string
+    default: ''
+    desc: A1-style cell (e.g. B2) or row,col (e.g. 2,2); alternative to --row/--col
+  html:
+    type: bool
+    default: false
+    desc: Treat --text as an HTML fragment instead of plain text
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, verified_by, slide_index, slide_id, table_element_id, row, col, cell, previous_text, new_text, chars, format, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: set-cell-init.js
+  - eval: find-dialog-focus.js
+  - press: Escape
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: set-cell-pick.js
+  - click: '#docs-edit-menu'
+  - eval: selectall-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: set-cell-paste.js
+  - press: Escape
+  - press: Escape
+  - eval: set-cell-verify.js

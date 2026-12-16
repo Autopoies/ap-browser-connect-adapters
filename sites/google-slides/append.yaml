@@ -1,0 +1,66 @@
+site: google-slides
+name: append
+description: Append plain text or rich HTML to the end of a slide shape or placeholder (preserves existing text and formatting)
+
+args:
+  text:
+    type: string
+    required: true
+    desc: Text to append; starts a new paragraph unless --inline true is set
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  target:
+    type: string
+    default: body
+    desc: Target shape — semantic slot (title, subtitle, body, body2), 0-based index (0, 1, ...), or element_id from `elements`
+  html:
+    type: bool
+    default: false
+    desc: Treat --text as an HTML fragment (bold, italic, colors, links, lists) instead of plain text
+  inline:
+    type: bool
+    default: false
+    desc: Append on the same line without prepending a newline (plain text mode)
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, verified_by, slide_index, slide_id, element_id, chars, format, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: append-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: set-text-pick.js
+  - click: '[data-apb-gslides-click]'
+  - press: Enter
+  - eval: set-text-focus.js
+  - click: '#docs-edit-menu'
+  - eval: selectall-pick.js
+  - click: '[data-apb-gslides-click]'
+  - press: ArrowRight
+  - eval: append-paste.js
+  - press: Escape
+  - press: Escape
+  - eval: result.js

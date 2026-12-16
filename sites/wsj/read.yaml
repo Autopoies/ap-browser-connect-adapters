@@ -1,0 +1,38 @@
+site: wsj
+name: read
+description: Read visible WSJ article text using the current login; explicitly reports login/subscription walls
+
+args:
+  url:
+    type: string
+    default: ''
+    desc: HTTPS WSJ article URL or /article/path; omit to read the current article tab
+  max_chars:
+    type: int
+    default: 50000
+    desc: Maximum content characters to return (0-200000)
+
+input:
+  field: url
+
+output:
+  type: object
+  fields: [status, access, url, title, description, authors, published_at, modified_at, content, paragraph_count, truncated, message]
+
+timeout: 40
+steps:
+  - eval: read-open.js
+  - wait:
+      eval: |
+        (() => {
+          if (document.__apBrowserWsjNavigating) return false;
+          const requested = "{{args.url}}".trim();
+          const target = requested ? new URL(requested, 'https://www.wsj.com/') : null;
+          if (document.querySelector('iframe[src*="captcha-delivery.com"], #px-captcha, #challenge-running')) return true;
+          if (target && (location.pathname !== target.pathname || location.search !== target.search)) return false;
+          return !!document.querySelector('h1[data-testid="headline"], h1[class*="-StyledHeadline"]') && !!document.querySelector('article [data-testid="paragraph"], article p[data-type="paragraph"], #cx-snippet-overlay');
+        })()
+      initial_delay_ms: 1000
+      timeout_ms: 20000
+      interval_ms: 250
+  - eval: read.js

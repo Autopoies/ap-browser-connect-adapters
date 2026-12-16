@@ -1,0 +1,47 @@
+site: google-slides
+name: layout
+description: Apply a standard slide layout to the current or specified slide in a Google Slides presentation
+
+args:
+  name:
+    type: string
+    required: true
+    desc: Layout name — title, section, title-body, two-columns, title-only, one-column, main-point, section-description, caption, big-number, or blank
+  slide:
+    type: string
+    default: ''
+    desc: Target slide — 1-based index, "last", or slide_id; omit for the current slide
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, slide_index, slide_id, layout, elements_after, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: layout-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: layout-open.js
+  - click: '[data-apb-gslides-click]'
+  - eval: layout-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: layout-verify.js

@@ -1,0 +1,53 @@
+site: google-slides
+name: upload-image
+description: Insert a local image onto a Google Slides slide from base64 data (PNG, JPEG, WEBP, GIF — no OS file picker needed)
+
+args:
+  b64:
+    type: string
+    required: true
+    desc: Base64-encoded image bytes (optionally prefixed with data:image/...;base64,)
+  name:
+    type: string
+    default: image.png
+    desc: Filename with extension (e.g. chart.png, photo.jpg, diagram.webp)
+  mime:
+    type: string
+    default: ''
+    desc: MIME type override (image/png, image/jpeg, image/webp, image/gif); inferred from data URI or filename extension if omitted
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, slide_index, slide_id, element_id, name, rect, x_in, y_in, w_in, h_in, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: upload-image-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: image-prep.js
+  - eval: upload-image-paste.js
+  - eval: image-verify.js

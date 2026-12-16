@@ -1,0 +1,45 @@
+site: google-slides
+name: theme
+description: Apply a built-in Google Slides theme to the presentation (or pass "list" to list available themes)
+
+args:
+  name:
+    type: string
+    required: true
+    desc: Theme name (e.g. "Simple Light", "Simple Dark", "Streamline", "Focus", "Shift", "Momentum", "Swiss", "Slate", "Coral", "Plum"), or "list" to list available themes
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, theme, available, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: theme-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: theme-open.js
+  - click: '[data-apb-gslides-click]'
+  - eval: theme-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: theme-close.js
+  - click: '[data-apb-gslides-click]'
+  - eval: theme-verify.js

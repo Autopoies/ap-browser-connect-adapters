@@ -1,0 +1,35 @@
+site: google-slides
+name: redo
+description: Redo the most recently undone edit in the Google Slides presentation
+
+args:
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 60
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: redo-init.js
+  - eval: begin.js
+  - eval: undo-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: undo-verify.js

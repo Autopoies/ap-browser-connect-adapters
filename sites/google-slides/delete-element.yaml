@@ -1,0 +1,51 @@
+site: google-slides
+name: delete-element
+description: Delete a specific element (shape, text box, image, or table) from a Google Slides slide
+
+args:
+  target:
+    type: string
+    required: true
+    desc: Element to delete — element_id, semantic slot (title, body, image, table), "last", or 0-based index
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, slide_index, slide_id, deleted_element_id, elements_remaining, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: delete-element-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: transform-select.js
+  - click: '[data-apb-gslides-click]'
+  - press: Escape
+  - eval: object-reselect.js
+  - click: '[data-apb-gslides-click]'
+  - click: '#docs-edit-menu'
+  - eval: delete-element-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: delete-element-verify.js

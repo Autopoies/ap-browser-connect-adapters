@@ -1,0 +1,141 @@
+site: google-slides
+name: format
+description: Format a unique anchor text in a Google Slides presentation — font, size, bold/italic/underline, text color, highlight, horizontal/vertical alignment, list style, and clear formatting
+
+args:
+  on:
+    type: string
+    required: true
+    desc: Exact text to format (case-sensitive, single line, must match exactly once across the presentation)
+  bold:
+    type: string
+    default: ''
+    desc: true or false; omit to leave unchanged
+  italic:
+    type: string
+    default: ''
+    desc: true or false; omit to leave unchanged
+  underline:
+    type: string
+    default: ''
+    desc: true or false; omit to leave unchanged
+  font:
+    type: string
+    default: ''
+    desc: Font family as listed in the presentation's font menu (e.g. "Open Sans", Arial)
+  size:
+    type: string
+    default: ''
+    desc: Font size; one of the menu presets 6 7 8 9 10 11 12 14 18 24 30 36 48 60 72 96
+  text_color:
+    type: string
+    default: ''
+    desc: Hex color (e.g. #cc0000) snapped to the nearest palette swatch
+  highlight:
+    type: string
+    default: ''
+    desc: Text highlight hex color snapped to the nearest palette swatch, or none
+  align:
+    type: string
+    default: ''
+    desc: Horizontal alignment of the anchor's paragraph — left, center, right, or justify
+  valign:
+    type: string
+    default: ''
+    desc: Vertical alignment of the anchor's text box — top, middle, or bottom
+  list:
+    type: string
+    default: ''
+    desc: List style of the anchor's paragraph — bullet, numbered, or none
+  line_spacing:
+    type: string
+    default: ''
+    desc: Line spacing preset — single (1), 1.15, 1.5, or double (2)
+  clear:
+    type: bool
+    default: false
+    desc: Clear existing text formatting on the anchor first
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+# Fixed pipeline: 18 format stages (toggle/clear = 1; color/font/size/align/valign = 2);
+# unused stages click an inert toolbar separator.
+timeout: 120
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, verified_by, 'on', slide_id, applied, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: format-init.js
+  - eval: find-dialog-focus.js
+  - press: Escape
+  - eval: begin.js
+  - click: '#docs-edit-menu'
+  - eval: find-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: find-prepare.js
+  - fill:
+      selector: '[data-apb-gslides-find]'
+      value: '{{args.on}}'
+  - eval: find-count.js
+  - click: '[data-apb-gslides-click]'
+  - eval: find-next-wait.js
+  - press: Escape
+  - eval: caret.js
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: format-result.js

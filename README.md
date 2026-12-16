@@ -1,6 +1,6 @@
 # ap-browser-connect-adapters
 
-Official site-adapter library for [Autopoies Browser Connect](https://github.com/autopoies/ap-browser-connect). 48 sites, 207 named commands. Drop into `~/.ap-browser/` and `ap-browser hackernews top` just works.
+Official site-adapter library for [Autopoies Browser Connect](https://github.com/autopoies/ap-browser-connect). 50 sites, 254 named commands. Drop into `~/.ap-browser/` and `ap-browser hackernews top` just works.
 
 ![Site Adapters Showcase](assets/adapters-demo.svg)
 
@@ -37,6 +37,7 @@ cp /tmp/abc-adapters/download-config.yml ~/.ap-browser/
 | `google` | Google web and news search |
 | `google-docs` | Google Docs documents (type-locked) — read as Markdown, outline, comments, find, replace, insert, append, format, comment, mode; requires login |
 | `google-scholar` | Google Scholar — academic search, citation export, author profiles |
+| `google-slides` | Google Slides presentations (type-locked, 43 commands) — read, outline, elements, cells, render-slide, sync, status, comments, find, replace, insert, append, format, comment, set-text, textbox, table, set-cell, batch-update, image, upload-image, shape, link, transform, arrange, style-element, delete/duplicate-element, notes, title, goto, add/import/duplicate/delete/move/skip slide, layout, background, theme, transition, undo, redo; requires login |
 | `hackernews` | Hacker News — social news for tech |
 | `hf` | Hugging Face — model / dataset / space hub |
 | `instagram` | Instagram — photo and video sharing platform |
@@ -61,6 +62,7 @@ cp /tmp/abc-adapters/download-config.yml ~/.ap-browser/
 | `v2ex` | V2EX — creative worker community |
 | `weread` | 微信读书 public web rankings and search |
 | `wikipedia` | English Wikipedia — collaborative encyclopedia |
+| `wsj` | The Wall Street Journal — headlines, search, and subscription-aware article reading; requires login for full articles |
 | `xiaoyuzhou` | 小宇宙播客 public web pages |
 | `xueqiu` | 雪球 public stock pages; some endpoints may require login |
 | `yahoo-finance` | Yahoo Finance stock quotes |

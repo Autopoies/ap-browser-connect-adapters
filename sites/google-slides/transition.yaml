@@ -1,0 +1,57 @@
+site: google-slides
+name: transition
+description: Set the slide transition effect for a slide (or all slides with --apply_all true)
+
+args:
+  effect:
+    type: string
+    required: true
+    desc: Transition effect — none, dissolve, fade, slide-right, slide-left, flip, cube, or gallery
+  slide:
+    type: string
+    default: ''
+    desc: Target slide — 1-based index, "last", or slide_id; omit for the current slide
+  apply_all:
+    type: bool
+    default: false
+    desc: Also click "Apply to all slides"
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, slide_index, slide_id, effect, apply_all, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: transition-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: transition-open.js
+  - click: '[data-apb-gslides-click]'
+  - eval: transition-select.js
+  - click: '[data-apb-gslides-click]'
+  - eval: transition-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: transition-apply-all.js
+  - click: '[data-apb-gslides-click]'
+  - eval: theme-close.js
+  - click: '[data-apb-gslides-click]'
+  - eval: transition-verify.js

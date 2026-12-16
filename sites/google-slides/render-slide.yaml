@@ -1,0 +1,25 @@
+site: google-slides
+name: render-slide
+description: Render one slide server-side to PNG via the same-origin export endpoint and return base64 image data with its revision
+
+args:
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide (or the first slide when the tab is not open)
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, slide_index, slide_id, rev, width, height, mime, bytes, png_b64, hint]
+
+steps:
+  - eval: lib.js
+  - eval: render-slide.js

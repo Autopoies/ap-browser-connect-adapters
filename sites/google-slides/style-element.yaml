@@ -1,0 +1,78 @@
+site: google-slides
+name: style-element
+description: Style a slide element's fill color, border color, border weight, and border dash pattern
+
+args:
+  target:
+    type: string
+    required: true
+    desc: Element to style — element_id, semantic slot (title, body, image, table), "last", or 0-based index
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  fill:
+    type: string
+    default: ''
+    desc: Fill hex color (e.g. #e8f0fe) snapped to the nearest palette swatch, or transparent
+  border_color:
+    type: string
+    default: ''
+    desc: Border hex color (e.g. #1a73e8) snapped to the nearest palette swatch, or transparent
+  border_weight:
+    type: string
+    default: ''
+    desc: Border weight in pixels — 1, 2, 3, 4, 8, 12, 16, or 24
+  border_dash:
+    type: string
+    default: ''
+    desc: Border dash style — solid, dot, dash, dash-dot, long-dash, or long-dash-dot
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+# Fixed pipeline: 8 stages (fill=2, border_color=2, border_weight=2, border_dash=2).
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, slide_index, slide_id, element_id, applied, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: style-element-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: transform-select.js
+  - click: '[data-apb-gslides-click]'
+  - eval: style-element-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: style-element-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: style-element-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: style-element-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: style-element-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: style-element-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: style-element-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: style-element-next.js
+  - click: '[data-apb-gslides-click]'
+  - eval: style-element-result.js

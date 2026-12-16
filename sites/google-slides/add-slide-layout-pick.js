@@ -1,0 +1,18 @@
+(async () => {
+	const G = window.__apbGslides;
+	const R = window.__apbGslidesRun;
+	if (!R.layout) {
+		G.inert();
+		return { picked: false };
+	}
+	const cells = await G.waitFor(() => {
+		const list = [...document.querySelectorAll('.goog-palette-table .goog-palette-cell')].filter(G.shown);
+		return list.length >= 11 ? list : null;
+	}, 4000);
+	if (!cells) G.fail('UI_CHANGED', 'Layout palette did not open');
+	const cell = cells[R.layoutIndex];
+	if (!cell) G.fail('UI_CHANGED', `Layout palette has no entry at index ${R.layoutIndex}`);
+	await G.steady(cell);
+	G.tag(cell);
+	return { picked: true, layout: R.layout };
+})()

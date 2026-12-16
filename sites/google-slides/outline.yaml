@@ -1,0 +1,21 @@
+site: google-slides
+name: outline
+description: List all slides of a Google Slides presentation with 1-based index, slide_id, title, shape count, notes summary, and deep-link URLs
+
+args:
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to read the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, count, slides]
+
+steps:
+  - eval: lib.js
+  - eval: outline.js

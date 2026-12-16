@@ -1,0 +1,57 @@
+site: google-slides
+name: shape
+description: Insert a native shape, arrow, or callout onto a Google Slides slide (with optional text inside)
+
+args:
+  kind:
+    type: string
+    required: true
+    desc: Shape name — rectangle, rounded-rectangle, oval (circle), triangle, right-triangle, parallelogram, trapezoid, diamond, pentagon, hexagon, star, cloud, arrow-right, arrow-left, arrow-up, arrow-down, arrow-left-right, arrow-up-down, callout-rect, callout-rounded, callout-oval, callout-cloud (or any palette label)
+  text:
+    type: string
+    default: ''
+    desc: Optional text to write inside the newly created shape
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, slide_index, slide_id, element_id, kind, rect, x_in, y_in, w_in, h_in, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: shape-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: image-prep.js
+  - click: '#shapeButton'
+  - eval: shape-cat-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: shape-cell-pick.js
+  - click: '[data-apb-gslides-click]'
+  - click: '#workspace'
+  - eval: shape-text.js
+  - press: Escape
+  - press: Escape
+  - eval: shape-verify.js

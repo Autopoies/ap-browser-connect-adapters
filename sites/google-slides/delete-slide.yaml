@@ -1,0 +1,43 @@
+site: google-slides
+name: delete-slide
+description: Delete the current or specified slide from a Google Slides presentation
+
+args:
+  slide:
+    type: string
+    default: ''
+    desc: Slide to delete — 1-based index, "last", or slide_id; omit for the current slide
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, deleted_slide_index, deleted_slide_id, slide_count, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: delete-slide-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: slide-op-prep.js
+  - click: '#punch-slide-menu'
+  - eval: slide-op-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: slide-op-verify.js

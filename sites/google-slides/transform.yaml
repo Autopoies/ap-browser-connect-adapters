@@ -1,0 +1,89 @@
+site: google-slides
+name: transform
+description: Precisely move, resize, rotate, flip, or set opacity of any slide element (text box, image, shape, table) via Format options
+
+args:
+  target:
+    type: string
+    required: true
+    desc: Element to transform — element_id (from `elements`/`image`/`shape`), semantic slot (title, subtitle, body, image, table), "last", or 0-based index
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  x:
+    type: string
+    default: ''
+    desc: Horizontal position (X) from Top-left in inches (slide width is 10 in for standard 16:9)
+  y:
+    type: string
+    default: ''
+    desc: Vertical position (Y) from Top-left in inches (slide height is 5.625 in for standard 16:9)
+  width:
+    type: string
+    default: ''
+    desc: Element width in inches
+  height:
+    type: string
+    default: ''
+    desc: Element height in inches
+  scale_x:
+    type: string
+    default: ''
+    desc: Width scale percentage (e.g. 50, 120)
+  scale_y:
+    type: string
+    default: ''
+    desc: Height scale percentage (e.g. 50, 120)
+  lock_aspect:
+    type: string
+    default: ''
+    desc: true or false; defaults to false automatically when both --width and --height are given
+  rotate:
+    type: string
+    default: ''
+    desc: Exact rotation angle in degrees (e.g. 0, 15, 90, 180)
+  flip:
+    type: string
+    default: ''
+    desc: Flip the element — horizontal or vertical
+  opacity:
+    type: string
+    default: ''
+    desc: Image opacity percentage (0 to 100; applies to images)
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, slide_index, slide_id, element_id, x_in, y_in, w_in, h_in, angle, rect, applied, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: transform-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: transform-select.js
+  - click: '[data-apb-gslides-click]'
+  - eval: transform-open.js
+  - click: '[data-apb-gslides-click]'
+  - eval: transform-apply.js
+  - click: '[data-apb-gslides-click]'
+  - eval: transform-verify.js

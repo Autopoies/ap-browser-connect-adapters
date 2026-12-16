@@ -1,0 +1,131 @@
+site: google-slides
+name: batch-update
+description: Apply up to 10 set-text edits across slides in one call with per-item ok/failed/unverified/not_executed status and one final verification pass
+
+args:
+  items:
+    type: string
+    required: true
+    desc: 'JSON array of edits: [{"slide": 1, "target": "title", "text": "..."}, ...]. Fields: slide (1-based, slide_id, or omit for current), target (slot title/subtitle/body/body2, 0-based index, element_id, "last"), text, html (optional bool). Max 10 edits per call.'
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 180
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, total, succeeded, unverified, failed, not_executed, results, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: batch-update-init.js
+  - eval: find-dialog-focus.js
+  - press: Escape
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: batch-slot-pick.js
+  - press: Enter
+  - eval: batch-slot-focus.js
+  - click: '#docs-edit-menu'
+  - eval: batch-slot-selectall.js
+  - click: '[data-apb-gslides-click]'
+  - eval: batch-slot-paste.js
+  - press: Escape
+  - press: Escape
+  - eval: batch-slot-pick.js
+  - press: Enter
+  - eval: batch-slot-focus.js
+  - click: '#docs-edit-menu'
+  - eval: batch-slot-selectall.js
+  - click: '[data-apb-gslides-click]'
+  - eval: batch-slot-paste.js
+  - press: Escape
+  - press: Escape
+  - eval: batch-slot-pick.js
+  - press: Enter
+  - eval: batch-slot-focus.js
+  - click: '#docs-edit-menu'
+  - eval: batch-slot-selectall.js
+  - click: '[data-apb-gslides-click]'
+  - eval: batch-slot-paste.js
+  - press: Escape
+  - press: Escape
+  - eval: batch-slot-pick.js
+  - press: Enter
+  - eval: batch-slot-focus.js
+  - click: '#docs-edit-menu'
+  - eval: batch-slot-selectall.js
+  - click: '[data-apb-gslides-click]'
+  - eval: batch-slot-paste.js
+  - press: Escape
+  - press: Escape
+  - eval: batch-slot-pick.js
+  - press: Enter
+  - eval: batch-slot-focus.js
+  - click: '#docs-edit-menu'
+  - eval: batch-slot-selectall.js
+  - click: '[data-apb-gslides-click]'
+  - eval: batch-slot-paste.js
+  - press: Escape
+  - press: Escape
+  - eval: batch-slot-pick.js
+  - press: Enter
+  - eval: batch-slot-focus.js
+  - click: '#docs-edit-menu'
+  - eval: batch-slot-selectall.js
+  - click: '[data-apb-gslides-click]'
+  - eval: batch-slot-paste.js
+  - press: Escape
+  - press: Escape
+  - eval: batch-slot-pick.js
+  - press: Enter
+  - eval: batch-slot-focus.js
+  - click: '#docs-edit-menu'
+  - eval: batch-slot-selectall.js
+  - click: '[data-apb-gslides-click]'
+  - eval: batch-slot-paste.js
+  - press: Escape
+  - press: Escape
+  - eval: batch-slot-pick.js
+  - press: Enter
+  - eval: batch-slot-focus.js
+  - click: '#docs-edit-menu'
+  - eval: batch-slot-selectall.js
+  - click: '[data-apb-gslides-click]'
+  - eval: batch-slot-paste.js
+  - press: Escape
+  - press: Escape
+  - eval: batch-slot-pick.js
+  - press: Enter
+  - eval: batch-slot-focus.js
+  - click: '#docs-edit-menu'
+  - eval: batch-slot-selectall.js
+  - click: '[data-apb-gslides-click]'
+  - eval: batch-slot-paste.js
+  - press: Escape
+  - press: Escape
+  - eval: batch-slot-pick.js
+  - press: Enter
+  - eval: batch-slot-focus.js
+  - click: '#docs-edit-menu'
+  - eval: batch-slot-selectall.js
+  - click: '[data-apb-gslides-click]'
+  - eval: batch-slot-paste.js
+  - press: Escape
+  - press: Escape
+  - eval: batch-update-verify.js
