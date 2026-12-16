@@ -1,0 +1,48 @@
+site: google-slides
+name: table
+description: Insert a native table onto a Google Slides slide from HTML <table>, a JSON 2D array, or pipe/tab-delimited rows
+
+args:
+  data:
+    type: string
+    required: true
+    desc: Table content — an HTML <table>...</table> fragment, a JSON 2D array (e.g. [["Metric","Value"],["Latency","12ms"]]), or newline-separated rows delimited by | or tabs
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  no_header:
+    type: bool
+    default: false
+    desc: Treat the first row as regular data cells (<td>) instead of bold header cells (<th>) when parsing JSON or delimited rows
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, verified_by, slide_index, slide_id, rows, cols, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: table-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: table-paste.js
+  - eval: result.js

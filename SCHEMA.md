@@ -59,6 +59,8 @@ The `steps` array contains a list of single-key maps, where the key is the metho
 | `fill` | `selector` (String), `value` (String) | Fills the input element matching the selector with the specified value. |
 | `press` | `keys` (String) | Presses the specified keyboard keys (e.g., `Enter`). |
 | `scroll` | `count` (Int, default 1)<br>`pause_ms` (Int, default 800)<br>`selector` (String, optional) | Scrolls the page or a specific element down `count` times, pausing for `pause_ms` between scrolls. |
+| `upload` | `selector` (String), `files` (String or List[String], 1–10 local paths), `frame_selector` (String, optional), `trigger_selector` (String, optional), `timeout_ms` (Int, optional) | Sets local file(s) on an `<input type=file>` via CDP `DOM.setFileInputFiles`. `frame_selector` resolves the input inside a same-origin iframe. With `trigger_selector`, the extension intercepts the file chooser opened by a native click on that element instead (for pickers that require a user-triggered chooser). Requires CLI + extension 0.3.0. |
+| `drag` | `from` / `to` (CSS selector String or `{x, y}` viewport pixels), `frame_selector` (String, optional), `steps` (Int, default 12), `duration_ms` (Int, default 300), `hold_ms` (Int, default 60) | Native mouse drag via `Input.dispatchMouseEvent` interpolation; selector endpoints resolve inside `frame_selector` when given. Requires CLI + extension 0.3.0. |
 
 ## Template syntax
 

@@ -1,0 +1,49 @@
+site: google-slides
+name: add-slide
+description: Insert a new slide into a Google Slides presentation (optionally after a specific slide and with a chosen layout)
+
+args:
+  after:
+    type: string
+    default: ''
+    desc: Slide to insert after — 1-based index, "last", or slide_id; omit to insert after the current slide
+  layout:
+    type: string
+    default: ''
+    desc: Optional layout to apply — title, section, title-body, two-columns, title-only, one-column, main-point, section-description, caption, big-number, blank
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, slide_index, slide_id, slide_count, layout, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: add-slide-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: add-slide-prep.js
+  - click: '#newSlideButton'
+  - eval: add-slide-layout-open.js
+  - click: '[data-apb-gslides-click]'
+  - eval: add-slide-layout-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: add-slide-verify.js

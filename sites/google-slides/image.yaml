@@ -1,0 +1,51 @@
+site: google-slides
+name: image
+description: Insert an image onto a Google Slides slide from a public URL (Insert -> Image -> By URL)
+
+args:
+  url:
+    type: string
+    required: true
+    desc: Public HTTP(S) image URL to insert
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, slide_index, slide_id, element_id, image_url, rect, x_in, y_in, w_in, h_in, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: image-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: image-prep.js
+  - click: '#docs-insert-menu'
+  - eval: image-menu-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: image-url-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: image-url-submit.js
+  - click: '[data-apb-gslides-click]'
+  - eval: image-verify.js

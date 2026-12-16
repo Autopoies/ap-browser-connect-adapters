@@ -1,0 +1,21 @@
+site: wsj
+name: news
+description: Read the latest WSJ headlines (public listings; article access may require a subscription)
+
+args:
+  limit:
+    type: int
+    default: 10
+    desc: Maximum headlines to return (0-100)
+
+output:
+  type: object
+  fields: [status, url, query, page, count, next_page_url, items]
+
+timeout: 40
+steps:
+  - goto: https://www.wsj.com/news/latest-headlines
+  - wait:
+      selector: '[data-testid="content-feed"] a[data-testid="flexcard-headline"], iframe[src*="captcha-delivery.com"], #px-captcha, #challenge-running'
+      timeout_ms: 20000
+  - eval: list.js

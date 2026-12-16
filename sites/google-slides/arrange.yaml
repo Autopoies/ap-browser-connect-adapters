@@ -1,0 +1,62 @@
+site: google-slides
+name: arrange
+description: Arrange a slide element — Z-order (front/forward/backward/back), center on page (horizontal/vertical), or rotate/flip (cw90/ccw90/flip-h/flip-v)
+
+args:
+  target:
+    type: string
+    required: true
+    desc: Element to arrange — element_id, semantic slot (title, body, image, table), "last", or 0-based index
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  order:
+    type: string
+    default: ''
+    desc: Z-order action — front (Bring to front), forward (Bring forward), backward (Send backward), or back (Send to back)
+  center:
+    type: string
+    default: ''
+    desc: Center element on page — horizontal or vertical
+  rotate:
+    type: string
+    default: ''
+    desc: Rotate or flip — cw90, ccw90, flip-h, or flip-v
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, slide_index, slide_id, element_id, action, value, rect, x_in, y_in, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: arrange-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: transform-select.js
+  - click: '[data-apb-gslides-click]'
+  - click: '#sketchy-arrange-menu'
+  - eval: arrange-sub.js
+  - click: '[data-apb-gslides-click]'
+  - eval: arrange-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: arrange-verify.js

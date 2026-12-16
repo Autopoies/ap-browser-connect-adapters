@@ -1,0 +1,57 @@
+site: google-slides
+name: background
+description: Change the background color of a Google Slides slide (snapped to the nearest palette swatch) or reset it to the theme
+
+args:
+  color:
+    type: string
+    required: true
+    desc: Hex color (e.g. #1a73e8, #000000) snapped to the nearest standard palette swatch, or "reset" to reset to theme
+  slide:
+    type: string
+    default: ''
+    desc: Target slide — 1-based index, "last", or slide_id; omit for the current slide
+  apply_all:
+    type: bool
+    default: false
+    desc: Also click "Add to theme" to apply this background across the presentation
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, slide_index, slide_id, requested, applied, apply_all, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: bg-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: bg-open.js
+  - click: '[data-apb-gslides-click]'
+  - eval: bg-action.js
+  - click: '[data-apb-gslides-click]'
+  - eval: bg-swatch.js
+  - click: '[data-apb-gslides-click]'
+  - eval: bg-apply-all.js
+  - click: '[data-apb-gslides-click]'
+  - eval: bg-done.js
+  - click: '[data-apb-gslides-click]'
+  - eval: bg-verify.js

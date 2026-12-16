@@ -1,0 +1,47 @@
+site: google-slides
+name: skip-slide
+description: Skip or unskip a slide in a Google Slides presentation (idempotent)
+
+args:
+  slide:
+    type: string
+    default: ''
+    desc: Slide to skip or unskip — 1-based index, "last", or slide_id; omit for the current slide
+  skip:
+    type: bool
+    default: true
+    desc: true to skip the slide during presentation (default), false to unskip it
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, slide_index, slide_id, skipped, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: skip-slide-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: slide-op-prep.js
+  - click: '#punch-slide-menu'
+  - eval: slide-op-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: slide-op-verify.js

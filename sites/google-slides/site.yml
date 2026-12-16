@@ -1,0 +1,4 @@
+site: google-slides
+domain: docs.google.com
+description: Google Slides presentations (type-locked to "presentation") — read, outline, elements, status, comments, find, replace, insert, append, format, comment, set-text, textbox, table, cells, set-cell, batch-update, image, upload-image, shape, link, transform, arrange, style-element, delete/duplicate-element, notes, title, goto, add/import/duplicate/delete/move/skip slide, layout, background, theme, transition, undo, redo, render-slide, sync; requires login
+login_url: https://docs.google.com/presentation/u/0/

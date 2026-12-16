@@ -1,0 +1,4 @@
+site: wsj
+domain: www.wsj.com
+description: The Wall Street Journal — headlines, search, and subscription-aware article reading
+login_url: https://www.wsj.com/client/login

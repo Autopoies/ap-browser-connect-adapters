@@ -1,0 +1,34 @@
+site: wsj
+name: search
+description: Search WSJ articles with URL pagination (excludes sponsored and recommended cards)
+
+args:
+  query:
+    type: string
+    required: true
+    desc: Search terms; wrap an exact phrase in double quotes
+  page:
+    type: int
+    default: 1
+    desc: Page number, starting at 1
+  limit:
+    type: int
+    default: 10
+    desc: Maximum results from this page (0-100; WSJ normally serves 20)
+
+output:
+  type: object
+  fields: [status, url, query, page, count, next_page_url, items]
+
+timeout: 40
+steps:
+  - eval: |
+      (() => {
+        if (!"{{args.query}}".trim() || Number("{{args.page}}") < 1) throw new Error("INVALID_ARGUMENT: query must be nonempty and page must be >= 1");
+        return true;
+      })()
+  - goto: 'https://www.wsj.com/search?query={{args.query}}&page={{args.page}}'
+  - wait:
+      selector: 'main a[data-testid="flexcard-headline"][href*="mod=Searchresults"], main .css-1xqr9oz > p.css-1vyy8ct, iframe[src*="captcha-delivery.com"], #px-captcha, #challenge-running'
+      timeout_ms: 20000
+  - eval: list.js

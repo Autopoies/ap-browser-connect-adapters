@@ -1,0 +1,32 @@
+site: google-slides
+name: elements
+description: List live shapes, placeholders, and tables on a Google Slides slide with their element_id, semantic slot, text, and screen coordinates
+
+args:
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, slide_index, slide_id, count, elements]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: elements.js

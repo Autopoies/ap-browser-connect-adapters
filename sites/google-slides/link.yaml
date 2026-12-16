@@ -1,0 +1,57 @@
+site: google-slides
+name: link
+description: Attach a hyperlink URL to a slide element (shape, text box, or image)
+
+args:
+  url:
+    type: string
+    required: true
+    desc: Target HTTP(S) URL to link to
+  target:
+    type: string
+    default: ''
+    desc: Required. Element to link — element_id, semantic slot (title, body, image), "last", or 0-based index
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, slide_index, slide_id, element_id, link_url, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: link-init.js
+  - eval: begin.js
+  - press: Escape
+  - press: Escape
+  - eval: transform-select.js
+  - click: '[data-apb-gslides-click]'
+  - eval: link-open.js
+  - click: '[data-apb-gslides-click]'
+  - eval: link-input.js
+  - fill:
+      selector: '[data-apb-gslides-link]'
+      value: '{{args.url}}'
+  - eval: link-apply.js
+  - click: '[data-apb-gslides-click]'
+  - eval: link-verify.js

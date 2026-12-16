@@ -1,0 +1,49 @@
+site: google-slides
+name: find
+description: Count exact, case-sensitive matches of a text across the live Google Slides presentation
+
+args:
+  text:
+    type: string
+    required: true
+    desc: Exact single-line text (or Slides regex pattern when --regex true) to look for
+  regex:
+    type: bool
+    default: false
+    desc: Enable Google Slides "Use regular expressions" (supports \n, \t, \s+, and whitespace-only patterns)
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, text, count, saved]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: find-init.js
+  - eval: find-dialog-focus.js
+  - press: Escape
+  - eval: begin.js
+  - click: '#docs-edit-menu'
+  - eval: find-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: find-prepare.js
+  - fill:
+      selector: '[data-apb-gslides-find]'
+      value: '{{args.text}}'
+  - eval: find-count.js
+  - press: Escape
+  - eval: result.js

@@ -1,0 +1,42 @@
+site: google-slides
+name: cells
+description: Read a Google Slides table by table id / slot / index with 1-based row-col cells, cell text, spans, geometry, and optional A1-style range filter
+
+args:
+  table:
+    type: string
+    required: true
+    desc: Table to read — element_id (from `elements`), "table" (last table on the slide), or 0-based element index
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  range:
+    type: string
+    default: ''
+    desc: Optional cell range filter — A1 notation (B2:D3 or B2) or 1-based row,col pairs (2,2:3,4)
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 60
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, slide_index, slide_id, table_element_id, rows, cols, range, count, cells, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: cells.js

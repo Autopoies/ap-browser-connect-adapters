@@ -1,0 +1,21 @@
+site: google-slides
+name: status
+description: Report the open Google Slides presentation's type, title, slide count, current slide, dimensions, editability, save state and comment count
+
+args:
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, open, editable, saved, slide_count, current_slide, current_slide_id, width, height, comment_threads, visible, note]
+
+steps:
+  - eval: lib.js
+  - eval: status.js

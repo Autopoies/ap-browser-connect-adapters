@@ -1,0 +1,61 @@
+site: google-slides
+name: notes
+description: Read, replace, append, or clear speaker notes on a Google Slides slide
+
+args:
+  slide:
+    type: string
+    default: ''
+    desc: Slide 1-based index, "last", or slide_id; omit for the current slide
+  set:
+    type: string
+    default: ''
+    desc: Replace the slide's speaker notes with this text (omit --set, --append, and --clear to read notes)
+  append:
+    type: string
+    default: ''
+    desc: Append this text as a new line to the slide's existing speaker notes
+  clear:
+    type: bool
+    default: false
+    desc: Clear all speaker notes on the slide
+  doc:
+    type: string
+    default: ''
+    desc: Presentation URL or ID; omit to use the presentation in the operated tab
+  type:
+    type: string
+    default: presentation
+    desc: Type lock. Only "presentation" is accepted; Docs/Sheets targets are rejected
+
+timeout: 90
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, verified_by, slide_index, slide_id, notes, saved, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: notes-init.js
+  - eval: begin.js
+  - eval: notes-focus.js
+  - click: '[data-apb-gslides-click]'
+  - eval: notes-edit-menu.js
+  - click: '[data-apb-gslides-click]'
+  - eval: selectall-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: notes-apply.js
+  - click: '[data-apb-gslides-click]'
+  - eval: notes-delete-pick.js
+  - click: '[data-apb-gslides-click]'
+  - eval: notes-verify.js
+  - press: Escape
+  - eval: result.js

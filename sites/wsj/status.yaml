@@ -1,0 +1,17 @@
+site: wsj
+name: status
+description: Check WSJ login in the selected Chrome profile (does not prove a paid subscription)
+
+output:
+  type: object
+  fields: [status, logged_in, url, login_url, message]
+
+timeout: 40
+steps:
+  - goto: https://www.wsj.com/
+  - wait:
+      eval: |
+        !!document.querySelector('header [class*="-CustomerNavWrapper"] button[class*="-NavButton"], header [class*="-CustomerNavWrapper"] a[href*="/client/login"], iframe[src*="captcha-delivery.com"], #px-captcha, #challenge-running')
+      initial_delay_ms: 1000
+      timeout_ms: 20000
+  - eval: status.js

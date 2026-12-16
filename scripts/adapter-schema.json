@@ -203,6 +203,93 @@
         },
         "download": {
           "description": "Trigger a download via the CLI's download routing."
+        },
+        "upload": {
+          "type": "object",
+          "description": "Set local file(s) on an <input type=file> via CDP DOM.setFileInputFiles. selector is resolved in the top document or in a same-origin iframe given by frame_selector. files may be a single path or an array (1..10); relative paths are canonicalized by the CLI. With trigger_selector, the extension intercepts the file chooser opened by a native click on that element instead (required by pickers that ignore non-user change events).",
+          "properties": {
+            "selector": {
+              "type": "string"
+            },
+            "files": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "maxItems": 10
+                }
+              ]
+            },
+            "frame_selector": {
+              "type": "string"
+            },
+            "trigger_selector": {
+              "type": "string"
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 60000
+            }
+          },
+          "required": [
+            "selector",
+            "files"
+          ]
+        },
+        "drag": {
+          "type": "object",
+          "description": "Native mouse drag (Input.dispatchMouseEvent) from one point to another. from/to are a CSS selector string, {selector}, or {x, y} viewport pixels; frame_selector resolves selector endpoints inside a same-origin iframe.",
+          "properties": {
+            "from": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "to": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "frame_selector": {
+              "type": "string"
+            },
+            "steps": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120
+            },
+            "duration_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "hold_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ]
         }
       }
     }
