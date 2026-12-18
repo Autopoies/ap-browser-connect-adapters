@@ -14,9 +14,11 @@ only `document` (`UNSUPPORTED_TYPE` otherwise). Every result carries
 | `status` | read | title, mode, save state, tabs, pending suggestion/comment counts |
 | `read` | read | Markdown (default), `--as text`, or `--as blocks` (raw JSON blocks incl. empty `<p>` / `\u00a0`); `--preserve_ws true`, `--section <heading>` |
 | `outline` | read | headings with levels and `#heading=` deep links |
+| `goto-heading <heading>` | read | navigate to a heading via Docs `#heading=` anchor and verify the active outline heading/scroll (reports `dispatched` vs `reached`) |
 | `comments` | read | open comments with anchored context; live threads + pending suggestions when the doc is open |
 | `find <text>` | read (live) | exact, case-sensitive match count in the live document (`--regex true` for Docs regex / `\n` / whitespace) |
 | `replace <find> --with <text>` | write | replace a unique match; `--all true` for every match; `--delete true` to remove; `--regex true` for Docs regex (`\n`, `\s+`, NBSP) |
+| `replace-many --edits <json>` | write | preflight + apply multiple unique replacements in one dialog session; per-item `replaced`/`conflict`/`not_executed`, stop at first conflict, resumable via `--resume <state>` |
 | `insert <text> --after <anchor>` | write | insert right after a unique anchor; `--html true` for rich content |
 | `append <text>` | write | new paragraph(s) at the end; `--html true` for rich content; `--no_leading_newline true` if the doc already ends in an empty paragraph |
 | `format <anchor> ...` | write | `--style`, `--font`, `--size`, `--bold/--italic/--underline true|false`, `--text_color`, `--highlight`, `--cell_color`, `--clear true` |
@@ -48,6 +50,21 @@ in no fixed order; a second positional could swap with the first.
   the destructive click. Results report `status` and `verified`. On
   `unverified`, check with `find`/`read` before retrying — a blind retry can
   duplicate text.
+- **`replace-many` batches**: `--edits` accepts a JSON array (or `@file`) of
+  `{id?, find, with, regex?}`. Phase 1 opens the Find/Replace dialog once and
+  preflights every anchor (each `find` must match exactly once; duplicate anchors
+  are rejected). Phase 2 applies edits in order only if the whole preflight is
+  clean. Each item reports `status`: `replaced`, `conflict`, `unverified`, or
+  `not_executed`; the first conflict stops the loop without touching remaining
+  items. `resume_state` carries completed ids; pass it back as `--resume` to
+  verify those anchors are still gone and continue the rest. The document is
+  never overwritten as a whole.
+- **`goto-heading` verification**: resolves the heading via the document export
+  anchor, dispatches Docs `#heading=` navigation, then waits for the matching
+  active outline heading and stable scroll container. Returns both
+  `dispatched` and `reached` (with `verified_by`, `active_heading`, `scroll`);
+  `reached: false` means the viewport did not verify. Keyboard `press` only
+  confirms CDP dispatch (`dispatched: true`), never that the target moved.
 - **Writes need the document open in the operated tab.** A tab showing a
   *different* document is never navigated (`DOC_MISMATCH`); a non-document Docs
   page (what an auto-opened tab lands on) is sent to `--doc`. Prefer opening the

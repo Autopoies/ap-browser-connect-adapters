@@ -1,0 +1,88 @@
+site: google-docs
+name: replace-many
+description: Apply multiple exact unique-text replacements in one Google Docs session — preflight every anchor, stop at the first conflict, and return resumable per-item results
+
+args:
+  edits:
+    type: json
+    required: true
+    desc: >
+      JSON array of edits: [{"id"?: string, "find": string, "with": string, "regex"?: bool}].
+      Inline JSON or @path to a JSON file. Every find must match exactly once before any
+      edit is applied; duplicate anchors are rejected. Use google-docs replace for --all/--delete.
+  resume:
+    type: json
+    default: {}
+    desc: >
+      Resume state returned by a previous replace-many (JSON object or @path). Completed ids
+      are verified against the live document (anchor absent) before skipping; any mismatch
+      stops as a conflict. A state for another document or mode is rejected.
+  mode:
+    type: string
+    default: suggest
+    desc: suggest (default — changes become suggestions for a human to accept) or edit (apply directly)
+  doc:
+    type: string
+    default: ''
+    desc: Document URL or ID; omit to use the document in the operated tab
+  type:
+    type: string
+    default: document
+    desc: Type lock. Only "document" is accepted; Sheets/Slides targets are rejected
+
+# One dialog session for up to 200 edits; keep the tab so a pending save is not cut off.
+timeout: 180
+keep_tab: true
+
+output:
+  type: object
+  fields: [doc_type, doc_id, title, url, status, verified, mode, previous_mode, total, completed, failed, not_executed, results, saved, resume_state, hint]
+
+steps:
+  - eval: lib.js
+  - eval: editor.js
+  - wait:
+      eval: ready.js
+      initial_delay_ms: 300
+      timeout_ms: 25000
+      interval_ms: 300
+  - eval: lib.js
+  - eval: replace-many-init.js
+  - eval: begin.js
+  - click: '#docs-toolbar-mode-switcher'
+  - eval: mode-pick.js
+  - click: '[data-apb-gdocs-click]'
+  - click: '#docs-edit-menu'
+  - eval: find-pick.js
+  - click: '[data-apb-gdocs-click]'
+  - eval: replace-many-prepare.js
+  # Phase 1 — preflight every anchor without clicking Replace. Counts are
+  # recorded per item; completed ids from --resume expect their anchor gone.
+  - foreach:
+      items: '{{args.edits}}'
+      as: edit
+      steps:
+        - fill:
+            selector: '[data-apb-gdocs-find]'
+            value: '{{edit.find}}'
+        - eval: replace-many-preflight-item.js
+  - eval: replace-many-plan.js
+  # Phase 2 — apply only ready items in order. The first conflict/unverified
+  # item stops the loop; remaining items skip without touching the document.
+  - foreach:
+      items: '{{args.edits}}'
+      as: edit
+      when: 'window.__apbGdocsMany?.canApply === true'
+      item_when: 'window.__apbGdocsMany?.edits[{{edit._index}}]?.apply === true && !window.__apbGdocsMany?.stop'
+      steps:
+        - fill:
+            selector: '[data-apb-gdocs-find]'
+            value: '{{edit.find}}'
+        - fill:
+            selector: '[data-apb-gdocs-replace]'
+            value: '{{edit.with}}'
+        - eval: replace-many-apply-pick.js
+        - click: '[data-apb-gdocs-click]'
+        - eval: replace-many-verify.js
+  - press: Escape
+  - eval: replace-many-result.js

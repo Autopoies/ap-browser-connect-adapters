@@ -3,5 +3,5 @@
 # - `min_cli_version` lowest ap-browser CLI these adapters work
 #                     with; newer CLI is always fine, older gets a
 #                     startup warning
-version: 1
-min_cli_version: "0.3.0"
+version: 2
+min_cli_version: "0.4.0"

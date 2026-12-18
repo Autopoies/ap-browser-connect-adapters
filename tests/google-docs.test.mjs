@@ -241,3 +241,60 @@ test('append-init honors --no_leading_newline in plain and html modes', async ()
   assert.equal(ctx2.window.__apbGdocsRun.text, '<p>Hi</p>');
   assert.equal(ctx2.window.__apbGdocsRun.newParagraph, false);
 });
+
+test('replace-many-init validates edits, marks resume ids, and rejects duplicate anchors', async () => {
+  const makeCtx = () => {
+    const ctx = vm.createContext({ window: {}, String, Array, Set, RegExp, Object });
+    ctx.window.__apbGdocs = {
+      docId: DOC,
+      fail(code, message) {
+        const err = new Error(`${code}: ${message}`);
+        err.code = code;
+        throw err;
+      },
+    };
+    return ctx;
+  };
+  const init = (edits, resume = {}, mode = 'suggest') =>
+    source('replace-many-init.js')
+      .replace('{{args.edits}}', JSON.stringify(edits))
+      .replace('{{args.resume}}', JSON.stringify(resume))
+      .replace('{{args.mode}}', mode);
+
+  const ctx = makeCtx();
+  const result = await vm.runInContext(
+    init(
+      [
+        { id: 'a', find: 'Alpha', with: 'Beta' },
+        { find: 'Gamma', with: 'Gamma 2' },
+      ],
+      { doc_id: DOC, completed_ids: ['a'] },
+    ),
+    ctx,
+  );
+  assert.equal(result.cmd, 'replace-many');
+  assert.equal(result.count, 2);
+  assert.equal(result.completed, 1);
+  const many = ctx.window.__apbGdocsMany;
+  assert.equal(many.edits[0]._completed, true);
+  assert.equal(many.edits[1]._completed, false);
+  assert.equal(many.edits[0]._index, 0);
+  assert.equal(many.edits[1]._index, 1);
+  assert.equal(many.edits[1].selfMatching, true);
+
+  await assert.rejects(
+    vm.runInContext(
+      init([{ find: 'dup', with: '1' }, { find: 'dup', with: '2' }]),
+      makeCtx(),
+    ),
+    /duplicate edit anchor/,
+  );
+  await assert.rejects(
+    vm.runInContext(init([{ find: 'x', with: 'y' }], { doc_id: 'other-doc' }), makeCtx()),
+    /RESUME_MISMATCH/,
+  );
+  await assert.rejects(
+    vm.runInContext(init([{ find: 'x', with: 'y', all: true }]), makeCtx()),
+    /all is not supported/,
+  );
+});
