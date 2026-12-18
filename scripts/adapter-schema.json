@@ -103,8 +103,10 @@
           "enum": [
             "string",
             "int",
-            "bool"
-          ]
+            "bool",
+            "json"
+          ],
+          "description": "Argument type. json accepts inline JSON or @path to read a JSON file."
         },
         "desc": {
           "type": "string",
@@ -290,6 +292,44 @@
             "from",
             "to"
           ]
+        },
+        "foreach": {
+          "type": "object",
+          "description": "Repeat nested steps for each item of a JSON array (or a template resolving to one). Template references inside nested steps may use `{{item.field}}` (or the name set by `as`); CLI expands each item into a self-contained step list while the extension executes the control flow.",
+          "required": [
+            "items",
+            "steps"
+          ],
+          "properties": {
+            "items": {
+              "description": "JSON array, or a template such as {{args.edits}} resolving to a JSON array."
+            },
+            "as": {
+              "type": "string",
+              "default": "item",
+              "description": "Template variable name bound to each item (default: item)."
+            },
+            "when": {
+              "type": "string",
+              "description": "Optional JavaScript predicate evaluated once before the loop; false skips all items."
+            },
+            "item_when": {
+              "type": "string",
+              "description": "Optional JavaScript predicate template evaluated per item; false skips that item's steps."
+            },
+            "stop_on_error": {
+              "type": "boolean",
+              "default": true,
+              "description": "Stop at the first failed item (default true); false continues remaining items."
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/definitions/step"
+              }
+            }
+          }
         }
       }
     }

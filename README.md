@@ -1,6 +1,6 @@
 # ap-browser-connect-adapters
 
-Official site-adapter library for [Autopoies Browser Connect](https://github.com/autopoies/ap-browser-connect). 50 sites, 254 named commands. Drop into `~/.ap-browser/` and `ap-browser hackernews top` just works.
+Official site-adapter library for [Autopoies Browser Connect](https://github.com/autopoies/ap-browser-connect). 50 sites, 256 named commands. Drop into `~/.ap-browser/` and `ap-browser hackernews top` just works.
 
 ![Site Adapters Showcase](assets/adapters-demo.svg)
 
@@ -35,7 +35,7 @@ cp /tmp/abc-adapters/download-config.yml ~/.ap-browser/
 | `github` | GitHub — code hosting platform |
 | `gmail` | Gmail web — inbox, drafts, spam, trash, labels, search, read, send, reply; requires login |
 | `google` | Google web and news search |
-| `google-docs` | Google Docs documents (type-locked) — read as Markdown, outline, comments, find, replace, insert, append, format, comment, mode; requires login |
+| `google-docs` | Google Docs documents (type-locked) — read as Markdown, outline, goto-heading, comments, find, replace, replace-many, insert, append, format, comment, mode; requires login |
 | `google-scholar` | Google Scholar — academic search, citation export, author profiles |
 | `google-slides` | Google Slides presentations (type-locked, 43 commands) — read, outline, elements, cells, render-slide, sync, status, comments, find, replace, insert, append, format, comment, set-text, textbox, table, set-cell, batch-update, image, upload-image, shape, link, transform, arrange, style-element, delete/duplicate-element, notes, title, goto, add/import/duplicate/delete/move/skip slide, layout, background, theme, transition, undo, redo; requires login |
 | `hackernews` | Hacker News — social news for tech |

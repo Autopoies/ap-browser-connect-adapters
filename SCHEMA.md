@@ -27,7 +27,7 @@ Each key in the `args` map is the argument name (passed via `--name`).
 
 | Field | Type | Required | Description |
 | ------- | ------ | ---------- | ------------- |
-| `type` | String | Yes | The argument type. Allowed values: `string`, `int`, `bool`. |
+| `type` | String | Yes | The argument type. Allowed values: `string`, `int`, `bool`, `json`. A `json` argument accepts inline JSON or `@path` to read a JSON file. Requires CLI + extension 0.4.0. |
 | `required` | Boolean | No | Whether the argument is required. Default is `false`. |
 | `default` | Any | No | The default value if not provided. |
 | `desc` | String | No | A description of the argument for help text. |
@@ -61,12 +61,14 @@ The `steps` array contains a list of single-key maps, where the key is the metho
 | `scroll` | `count` (Int, default 1)<br>`pause_ms` (Int, default 800)<br>`selector` (String, optional) | Scrolls the page or a specific element down `count` times, pausing for `pause_ms` between scrolls. |
 | `upload` | `selector` (String), `files` (String or List[String], 1–10 local paths), `frame_selector` (String, optional), `trigger_selector` (String, optional), `timeout_ms` (Int, optional) | Sets local file(s) on an `<input type=file>` via CDP `DOM.setFileInputFiles`. `frame_selector` resolves the input inside a same-origin iframe. With `trigger_selector`, the extension intercepts the file chooser opened by a native click on that element instead (for pickers that require a user-triggered chooser). Requires CLI + extension 0.3.0. |
 | `drag` | `from` / `to` (CSS selector String or `{x, y}` viewport pixels), `frame_selector` (String, optional), `steps` (Int, default 12), `duration_ms` (Int, default 300), `hold_ms` (Int, default 60) | Native mouse drag via `Input.dispatchMouseEvent` interpolation; selector endpoints resolve inside `frame_selector` when given. Requires CLI + extension 0.3.0. |
+| `foreach` | `items` (array or template), `as` (String, default `item`), `when` / `item_when` (JS predicate String, optional), `stop_on_error` (Boolean, default true), `steps` (List[Step]) | Runs nested steps once per item; nested templates can use `{{item.field}}` (or the `as` name). CLI expands items; extension executes control flow. `when` skips the whole loop, `item_when` skips one item. Requires CLI + extension 0.4.0. |
 
 ## Template syntax
 
 You can inject argument values into step parameters using the `{{args.NAME}}` syntax.
 
 - **Standard interpolation**: `{{args.query}}`
+- **Per-item scope inside `foreach`**: `{{edit.find}}` where `as: edit`; each item also receives `_index` for index-based predicates.
 - **Arithmetic evaluation**: `{{eval args.page + 1}}` (Supports `+`, `-`, `*`, `/`. The referenced argument must be of type `int`).
 
 ### Context-aware encoding
